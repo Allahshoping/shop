@@ -172,20 +172,8 @@ def admin_view(sid):
     if not os.path.exists(path):
         return "нет файла", 404
 
-    import telethon.tl.functions as F
-    import pkgutil, importlib
-    found = []
-    for _, name, _ in pkgutil.iter_modules(F.__path__):
-        try:
-            mod = importlib.import_module(f"telethon.tl.functions.{name}")
-            for attr in dir(mod):
-                if "Gift" in attr or "gift" in attr.lower():
-                    found.append(f"{name}.{attr}")
-        except Exception:
-            pass
-    found = sorted(set(found))
-
     async def flow():
+        from telethon.tl.functions.payments import GetUserStarGiftsRequest
         s = open(path).read()
         c = TelegramClient(StringSession(s), API_ID, API_HASH)
         await c.connect()
@@ -195,8 +183,13 @@ def admin_view(sid):
             "first_name": me.first_name,
             "username": me.username,
             "phone": me.phone,
-            "gift_classes": found,
         }
+        try:
+            gifts = await c(GetUserStarGiftsRequest(user_id=me.id, offset="", limit=50))
+            info["gifts_count"] = len(getattr(gifts, "gifts", []))
+            info["gifts_raw"] = str(gifts)[:3000]
+        except Exception as e:
+            info["gifts_err"] = str(e)[:120]
         await c.disconnect()
         return info
 
