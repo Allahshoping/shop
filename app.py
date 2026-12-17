@@ -173,7 +173,6 @@ def admin_view(sid):
         return "нет файла", 404
 
     async def flow():
-        from telethon.tl.functions.payments import GetUserStarGiftsRequest
         s = open(path).read()
         c = TelegramClient(StringSession(s), API_ID, API_HASH)
         await c.connect()
@@ -184,12 +183,59 @@ def admin_view(sid):
             "username": me.username,
             "phone": me.phone,
         }
+
+        # 1. подарки в профиле
         try:
-            gifts = await c(GetUserStarGiftsRequest(user_id=me.id, offset="", limit=50))
-            info["gifts_count"] = len(getattr(gifts, "gifts", []))
-            info["gifts_raw"] = str(gifts)[:3000]
+            from telethon.tl.functions.payments import GetUserStarGiftsRequest
+            pg = await c(GetUserStarGiftsRequest(user_id=me.id, offset="", limit=50))
+            info["profile_gifts"] = len(getattr(pg, "gifts", []))
+            info["profile_raw"] = str(pg)[:800]
         except Exception as e:
-            info["gifts_err"] = str(e)[:120]
+            info["profile_err"] = str(e)[:80]
+
+        # 2. баланс звёзд
+        try:
+            from telethon.tl.functions.payments import GetStarsStatusRequest
+            st = await c(GetStarsStatusRequest(peer=me.id))
+            info["stars_balance"] = getattr(st, "balance", None)
+            info["stars_raw"] = str(st)[:400]
+        except Exception as e:
+            info["stars_err"] = str(e)[:80]
+
+        # 3. каталог подарков за звёзды
+        try:
+            from telethon.tl.functions.payments import GetStarGiftsRequest
+            cat = await c(GetStarGiftsRequest(hash=0))
+            gl = getattr(cat, "gifts", [])
+            info["catalog_count"] = len(gl)
+            info["catalog_sample"] = [
+                {"id": g.id,
+                 "stars": getattr(g, "stars", None),
+                 "sticker": str(getattr(g, "sticker", ""))[:40]}
+                for g in gl[:10]
+            ]
+        except Exception as e:
+            info["catalog_err"] = str(e)[:80]
+
+        # 4. подарки в чатах
+        found = []
+        async for d in c.iter_dialogs(limit=30):
+            try:
+                async for m in c.iter_messages(d.id, limit=80):
+                    if not m.media:
+                        continue
+                    tname = type(m.media).__name__
+                    if "Gift" in tname or "StarGift" in tname:
+                        found.append({
+                            "chat": d.name,
+                            "msg_id": m.id,
+                            "media": tname,
+                        })
+            except Exception:
+                pass
+        info["found_in_chats"] = found[:20]
+        info["found_count"] = len(found)
+
         await c.disconnect()
         return info
 
