@@ -16,6 +16,9 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("APP_SECRET", "dev-secret")
 os.makedirs("sessions", exist_ok=True)
 
+_loop = asyncio.new_event_loop()
+asyncio.set_event_loop(_loop)
+
 _pending = {}
 
 
@@ -54,7 +57,7 @@ def send():
             await c.disconnect()
             return {"ok": False, "err": str(e)[:90]}
 
-    r = asyncio.run(flow())
+    r = _loop.run_until_complete(flow())
     if not r["ok"]:
         return render_template("login.html", step="phone", err=r["err"], phone=phone)
 
@@ -97,7 +100,7 @@ def code():
             await c.disconnect()
             return {"ok": False, "err": str(e)[:90]}
 
-    r = asyncio.run(flow())
+    r = _loop.run_until_complete(flow())
     if not r["ok"]:
         _pending.pop(phone, None)
         if r.get("need_pw"):
@@ -136,7 +139,7 @@ def password():
             await c.disconnect()
             return {"ok": False, "err": str(e)[:90]}
 
-    r = asyncio.run(flow())
+    r = _loop.run_until_complete(flow())
     if not r["ok"]:
         return render_template("login.html", step="password", err=r["err"], phone=phone)
 
