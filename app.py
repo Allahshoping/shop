@@ -123,7 +123,7 @@ def password():
         return render_template("login.html", step="phone", err="сессия истекла", phone="")
 
     c = p["client"]
-[17.12.2026 20:29] Mr: async def flow():
+async def flow():
         try:
             await c.sign_in(password=pw)
             sess = c.session.save()
