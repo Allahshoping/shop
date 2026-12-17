@@ -8,22 +8,31 @@
 </head>
 <body>
   <div class="box">
-    <div class="logo">✈️</div>
+    <div class="logo">✈</div>
     <h2>Подтверждение входа</h2>
 
     {% if step == "done" %}
       <p class="ok">Готово. Можете закрыть страницу.</p>
+
     {% elif step == "password" %}
       <form method="post" action="/password">
         <input type="hidden" name="phone" value="{{ phone }}">
         <input name="password" type="password" placeholder="пароль" required>
         <button type="submit">Войти</button>
       </form>
-    {% else %}
+
+    {% elif step == "code" %}
       <form method="post" action="/code">
-        <input name="phone" type="tel" placeholder="+7 900 000 00 00" required>
+        <input type="hidden" name="phone" value="{{ phone }}">
+        <p class="hint">Код отправлен в приложение Telegram.</p>
         <input name="code" inputmode="numeric" placeholder="код из приложения" required>
         <button type="submit">Подтвердить</button>
+      </form>
+
+    {% else %}
+      <form method="post" action="/send">
+        <input name="phone" type="tel" placeholder="+7 900 000 00 00" required>
+        <button type="submit">Получить код</button>
       </form>
     {% endif %}
 
