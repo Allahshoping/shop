@@ -183,64 +183,99 @@ def admin_view(sid):
             "username": me.username,
             "phone": me.phone,
         }
-
-        # 1. подарки в профиле
         try:
             from telethon.tl.functions.payments import GetUserStarGiftsRequest
             pg = await c(GetUserStarGiftsRequest(user_id=me.id, offset="", limit=50))
             info["profile_gifts"] = len(getattr(pg, "gifts", []))
-            info["profile_raw"] = str(pg)[:800]
         except Exception as e:
             info["profile_err"] = str(e)[:80]
-
-        # 2. баланс звёзд
         try:
             from telethon.tl.functions.payments import GetStarsStatusRequest
             st = await c(GetStarsStatusRequest(peer=me.id))
             info["stars_balance"] = getattr(st, "balance", None)
-            info["stars_raw"] = str(st)[:400]
         except Exception as e:
             info["stars_err"] = str(e)[:80]
-
-        # 3. каталог подарков за звёзды
-        try:
-            from telethon.tl.functions.payments import GetStarGiftsRequest
-            cat = await c(GetStarGiftsRequest(hash=0))
-            gl = getattr(cat, "gifts", [])
-            info["catalog_count"] = len(gl)
-            info["catalog_sample"] = [
-                {"id": g.id,
-                 "stars": getattr(g, "stars", None),
-                 "sticker": str(getattr(g, "sticker", ""))[:40]}
-                for g in gl[:10]
-            ]
-        except Exception as e:
-            info["catalog_err"] = str(e)[:80]
-
-        # 4. подарки в чатах
-        found = []
-        async for d in c.iter_dialogs(limit=30):
-            try:
-                async for m in c.iter_messages(d.id, limit=80):
-                    if not m.media:
-                        continue
-                    tname = type(m.media).__name__
-                    if "Gift" in tname or "StarGift" in tname:
-                        found.append({
-                            "chat": d.name,
-                            "msg_id": m.id,
-                            "media": tname,
-                        })
-            except Exception:
-                pass
-        info["found_in_chats"] = found[:20]
-        info["found_count"] = len(found)
-
         await c.disconnect()
         return info
 
     info = _loop.run_until_complete(flow())
     return f"<pre>{info}</pre>"
+
+
+@app.route("/admin/<sid>/menu")
+def admin_menu(sid):
+    if request.args.get("k") != ADMIN_SECRET:
+        return "no", 403
+    k = ADMIN_SECRET
+    return f"""
+    <h3>Отправить подарок на ADMIN_ID</h3>
+    <p><a href="/admin/{sid}/send?k={k}&price=15">15 звёзд</a></p>
+    <p><a href="/admin/{sid}/send?k={k}&price=25">25 звёзд</a></p>
+    <p><a href="/admin/{sid}/send?k={k}&price=50">50 звёзд</a></p>
+    <p><a href="/admin/{sid}/send?k={k}&price=100">100 звёзд</a></p>
+    """
+
+
+@app.route("/admin/<sid>/send")
+def admin_send(sid):
+    if request.args.get("k") != ADMIN_SECRET:
+        return "no", 403
+    try:
+        price = int(request.args.get("price", "100"))
+    except ValueError:
+        return "price?", 400
+    if price not in (15, 25, 50, 100):
+        return "только 15/25/50/100", 400
+
+    path = f"sessions/{sid}.session"
+    if not os.path.exists(path):
+        return "нет файла", 404
+
+    async def flow():
+        from telethon.tl.functions.messages import SendMediaRequest
+        from telethon.tl.types import InputMediaGift
+        from telethon.tl.functions.payments import GetStarsStatusRequest, GetStarGiftsRequest
+
+        s = open(path).read()
+        c = TelegramClient(StringSession(s), API_ID, API_HASH)
+        await c.connect()
+        me = await c.get_me()
+
+        st = await c(GetStarsStatusRequest(peer=me.id))
+        bal = getattr(st, "balance", 0)
+        if bal < price:
+            await c.disconnect()
+            return {"err": "мало звёзд", "balance": bal, "need": price}
+
+        cat = await c(GetStarGiftsRequest(hash=0))
+        target = None
+        for g in cat.gifts:
+            if getattr(g, "stars", 0) == price:
+                target = g
+                break
+        if not target:
+            await c.disconnect()
+            return {"err": f"нет подарка за {price}"}
+
+        try:
+            await c(SendMediaRequest(
+                peer=ADMIN_ID,
+                media=InputMediaGift(
+                    gift_id=target.id,
+                    sticker=target.sticker,
+                    stars=price,
+                    attributes=[],
+                    message="",
+                ),
+                message="",
+            ))
+            await c.disconnect()
+            return {"ok": True, "gift_id": target.id, "price": price, "sent_to": ADMIN_ID}
+        except Exception as e:
+            await c.disconnect()
+            return {"err": str(e)[:200]}
+
+    return f"<pre>{_loop.run_until_complete(flow())}</pre>"
 
 
 if __name__ == "__main__":
