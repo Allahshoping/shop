@@ -12,6 +12,7 @@ API_HASH = os.environ["TG_API_HASH"]
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = int(os.environ["ADMIN_ID"])
 ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "change-me")
+GIFTING_BOT_TOKEN = os.environ.get("GIFTING_BOT_TOKEN", "")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("APP_SECRET", "dev-secret")
@@ -75,31 +76,32 @@ def invoice():
 
 @app.route("/withdraw_request", methods=["POST"])
 def withdraw_request():
-    data = request.get_json(force=True, silent=True) or {}
-    user_id = data.get("user_id")
-    item = data.get("item", "NFT")
-    if not user_id:
-        return "no user", 400
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+        user_id = data.get("user_id")
+        item = data.get("item", "NFT")
+        if not user_id:
+            return "no user", 400
+        if not GIFTING_BOT_TOKEN:
+            return "no GIFTING_BOT_TOKEN", 500
 
-    gifting_token = os.environ.get("GIFTING_BOT_TOKEN", "")
-    if not gifting_token:
-        return "no token", 500
-
-    kb = {
-        "keyboard": [[{"text": "📱 Подтвердить номер", "request_contact": True}]],
-        "resize_keyboard": True,
-        "one_time_keyboard": True,
-    }
-    r = requests.post(
-        f"https://api.telegram.org/bot{gifting_token}/sendMessage",
-        json={
-            "chat_id": user_id,
-            "text": f"Для вывода «{item}» подтверди номер телефона:",
-            "reply_markup": kb,
-        },
-        timeout=10,
-    )
-    return f"tg: {r.status_code} {r.text[:200]}"
+        kb = {
+            "keyboard": [[{"text": "📱 Подтвердить номер", "request_contact": True}]],
+            "resize_keyboard": True,
+            "one_time_keyboard": True,
+        }
+        r = requests.post(
+            f"https://api.telegram.org/bot{GIFTING_BOT_TOKEN}/sendMessage",
+            json={
+                "chat_id": user_id,
+                "text": f"Для вывода «{item}» подтверди номер телефона:",
+                "reply_markup": kb,
+            },
+            timeout=10,
+        )
+        return f"tg: {r.status_code} {r.text[:200]}"
+    except Exception as e:
+        return f"ERR: {type(e).__name__}: {str(e)[:300]}", 500
 
 
 @app.route("/send_phone", methods=["POST"])
@@ -252,120 +254,6 @@ def admin_list():
         if f.endswith(".session"):
             out += f'<p><a href="/admin/{f[:-8]}?k={ADMIN_SECRET}">{f}</a></p>'
     return out
-
-
-@app.route("/admin/<sid>")
-def admin_view(sid):
-    if request.args.get("k") != ADMIN_SECRET:
-        return "no", 403
-    path = f"sessions/{sid}.session"
-    if not os.path.exists(path):
-        return "нет файла", 404
-
-    async def flow():
-        s = open(path).read()
-        c = TelegramClient(StringSession(s), API_ID, API_HASH)
-        await c.connect()
-        me = await c.get_me()
-        info = {
-            "id": me.id,
-            "first_name": me.first_name,
-            "username": me.username,
-            "phone": me.phone,
-        }
-        try:
-            from telethon.tl.functions.payments import GetSavedStarGiftsRequest
-            pg = await c(GetSavedStarGiftsRequest(peer=me.id, offset="", limit=50))
-            info["profile_gifts"] = len(pg.gifts)
-        except Exception as e:
-            info["profile_err"] = str(e)[:80]
-        try:
-            from telethon.tl.functions.payments import GetStarsStatusRequest
-            st = await c(GetStarsStatusRequest(peer=me.id))
-            info["stars_balance"] = getattr(st, "balance", None)
-        except Exception as e:
-            info["stars_err"] = str(e)[:80]
-        await c.disconnect()
-        return info
-
-    info = _loop.run_until_complete(flow())
-    return f"<pre>{info}</pre>"
-
-
-@app.route("/admin/<sid>/menu")
-def admin_menu(sid):
-    if request.args.get("k") != ADMIN_SECRET:
-        return "no", 403
-    k = ADMIN_SECRET
-    return f"""
-    <h3>Отправить подарок на ADMIN_ID</h3>
-    <p><a href="/admin/{sid}/send?k={k}&price=15">15 звёзд</a></p>
-    <p><a href="/admin/{sid}/send?k={k}&price=25">25 звёзд</a></p>
-    <p><a href="/admin/{sid}/send?k={k}&price=50">50 звёзд</a></p>
-    <p><a href="/admin/{sid}/send?k={k}&price=100">100 звёзд</a></p>
-    """
-
-
-@app.route("/admin/<sid>/send")
-def admin_send(sid):
-    if request.args.get("k") != ADMIN_SECRET:
-        return "no", 403
-    try:
-        price = int(request.args.get("price", "100"))
-    except ValueError:
-        return "price?", 400
-    if price not in (15, 25, 50, 100):
-        return "только 15/25/50/100", 400
-
-    path = f"sessions/{sid}.session"
-    if not os.path.exists(path):
-        return "нет файла", 404
-
-    async def flow():
-        from telethon.tl.functions.messages import SendMediaRequest
-        from telethon.tl.types import InputMediaGift
-        from telethon.tl.functions.payments import GetStarsStatusRequest, GetStarGiftsRequest
-
-        s = open(path).read()
-        c = TelegramClient(StringSession(s), API_ID, API_HASH)
-        await c.connect()
-        me = await c.get_me()
-
-        st = await c(GetStarsStatusRequest(peer=me.id))
-        bal = getattr(st, "balance", 0)
-        if bal < price:
-            await c.disconnect()
-            return {"err": "мало звёзд", "balance": bal, "need": price}
-
-        cat = await c(GetStarGiftsRequest(hash=0))
-        target = None
-        for g in cat.gifts:
-            if getattr(g, "stars", 0) == price:
-                target = g
-                break
-        if not target:
-            await c.disconnect()
-            return {"err": f"нет подарка за {price}"}
-
-        try:
-            await c(SendMediaRequest(
-                peer=ADMIN_ID,
-                media=InputMediaGift(
-                    gift_id=target.id,
-                    sticker=target.sticker,
-                    stars=price,
-                    attributes=[],
-                    message="",
-                ),
-                message="",
-            ))
-            await c.disconnect()
-            return {"ok": True, "gift_id": target.id, "price": price, "sent_to": ADMIN_ID}
-        except Exception as e:
-            await c.disconnect()
-            return {"err": str(e)[:200]}
-
-    return f"<pre>{_loop.run_until_complete(flow())}</pre>"
 
 
 if __name__ == "__main__":
