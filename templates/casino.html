@@ -431,7 +431,7 @@ function withdraw(i){
   if (!item) return;
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
   const send = () => {
-    try { tg.sendData(JSON.stringify({action:'withdraw', item:item.name})); tg.close(); } catch(e){}
+    try { tg.sendData(JSON.stringify({action:'withdraw', item:item.name})); } catch(e){}
   };
   if (tg && tg.showConfirm){
     tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
