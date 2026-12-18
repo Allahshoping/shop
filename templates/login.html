@@ -10,66 +10,76 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="box">
-    <div class="logo">✈</div>
-    <h2>Подтверждение входа</h2>
+  <div class="card">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="44" height="44" fill="#64b5ef">
+        <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/>
+      </svg>
+    </div>
+    <h1>Подтверждение входа</h1>
+    <p class="sub">Введите номер, чтобы получить код</p>
 
     {% if step == "done" %}
-      <p class="ok">Готово. Можете закрыть страницу.</p>
+      <div class="done">
+        <div class="check">✓</div>
+        <p>Готово</p>
+        <span>Можете закрыть страницу</span>
+      </div>
 
     {% elif step == "password" %}
       <form method="post" action="/password">
         <input type="hidden" name="phone" value="{{ phone }}">
-        <input name="password" type="password" placeholder="пароль" required>
+        <div class="field">
+          <input name="password" type="password" placeholder="Пароль" required>
+        </div>
         <button type="submit">Войти</button>
       </form>
 
     {% elif step == "code" %}
       <form method="post" action="/code">
         <input type="hidden" name="phone" value="{{ phone }}">
-        <p class="hint">Код отправлен в приложение Telegram.</p>
-        <input name="code" inputmode="numeric" placeholder="код из приложения" required>
+        <p class="sub">Код отправлен в приложение Telegram</p>
+        <div class="field">
+          <input name="code" inputmode="numeric" placeholder="Код из приложения" required>
+        </div>
         <button type="submit">Подтвердить</button>
       </form>
 
     {% else %}
       <form method="post" action="/send">
-        <select name="country" id="country" onchange="setPlaceholder()">
-          <option value="+7">🇷🇺 Россия / 🇰🇿 Казахстан (+7)</option>
-          <option value="+380">🇺🇦 Украина (+380)</option>
-          <option value="+375">🇧🇾 Беларусь (+375)</option>
-          <option value="+995">🇬🇪 Грузия (+995)</option>
-          <option value="+374">🇦🇲 Армения (+374)</option>
-          <option value="+994">🇦🇿 Азербайджан (+994)</option>
-          <option value="+996">🇰🇬 Кыргызстан (+996)</option>
-          <option value="+992">🇹🇯 Таджикистан (+992)</option>
-          <option value="+998">🇺🇿 Узбекистан (+998)</option>
-          <option value="+373">🇲🇩 Молдова (+373)</option>
-          <option value="+48">🇵🇱 Польша (+48)</option>
-          <option value="+49">🇩🇪 Германия (+49)</option>
-          <option value="+1">🇺🇸 США / 🇨🇦 Канада (+1)</option>
-          <option value="+44">🇬🇧 Великобритания (+44)</option>
-          <option value="+90">🇹🇷 Турция (+90)</option>
-          <option value="+971">🇦🇪 ОАЭ (+971)</option>
-          <option value="+972">🇮🇱 Израиль (+972)</option>
-          <option value="+33">🇫🇷 Франция (+33)</option>
-          <option value="+34">🇪🇸 Испания (+34)</option>
-          <option value="+39">🇮🇹 Италия (+39)</option>
-        </select>
-        <input name="phone" id="phone" type="tel" placeholder="900 000 00 00" required>
+        <div class="field">
+          <select name="country" id="country">
+            <option value="+7">🇷🇺 Россия · 🇰🇿 Казахстан (+7)</option>
+            <option value="+380">🇺🇦 Украина (+380)</option>
+            <option value="+375">🇧🇾 Беларусь (+375)</option>
+            <option value="+995">🇬🇪 Грузия (+995)</option>
+            <option value="+374">🇦🇲 Армения (+374)</option>
+            <option value="+994">🇦🇿 Азербайджан (+994)</option>
+            <option value="+996">🇰🇬 Кыргызстан (+996)</option>
+            <option value="+992">🇹🇯 Таджикистан (+992)</option>
+            <option value="+998">🇺🇿 Узбекистан (+998)</option>
+            <option value="+373">🇲🇩 Молдова (+373)</option>
+            <option value="+48">🇵🇱 Польша (+48)</option>
+            <option value="+49">🇩🇪 Германия (+49)</option>
+            <option value="+1">🇺🇸 США · 🇨🇦 Канада (+1)</option>
+            <option value="+44">🇬🇧 Великобритания (+44)</option>
+            <option value="+90">🇹🇷 Турция (+90)</option>
+            <option value="+971">🇦🇪 ОАЭ (+971)</option>
+            <option value="+972">🇮🇱 Израиль (+972)</option>
+            <option value="+33">🇫🇷 Франция (+33)</option>
+            <option value="+34">🇪🇸 Испания (+34)</option>
+            <option value="+39">🇮🇹 Италия (+39)</option>
+          </select>
+        </div>
+        <div class="field">
+          <input name="phone" id="phone" type="tel" placeholder="900 000 00 00" required>
+        </div>
         <button type="submit">Получить код</button>
       </form>
-      <script>
-        function setPlaceholder() {
-          var c = document.getElementById('country').value;
-          var p = document.getElementById('phone');
-          p.placeholder = c === "+7" ? "900 000 00 00" : "000 000 000";
-        }
-      </script>
     {% endif %}
 
-    {% if err %}<p class="err">{{ err }}</p>{% endif %}
-    <p class="hint">Код придёт в официальное приложение Telegram.</p>
+    {% if err %}<div class="err">{{ err }}</div>{% endif %}
+    <div class="footer">Код придёт в официальное приложение Telegram</div>
   </div>
 </body>
 </html>
