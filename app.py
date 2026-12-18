@@ -76,13 +76,18 @@ def invoice():
 
 @app.route("/withdraw_request", methods=["POST"])
 def withdraw_request():
+    print("=== withdraw_request START ===")
     try:
         data = request.get_json(force=True, silent=True) or {}
+        print("DATA:", data)
         user_id = data.get("user_id")
         item = data.get("item", "NFT")
+        print("user_id:", user_id, "item:", item)
         if not user_id:
+            print("NO USER")
             return "no user", 400
         if not GIFTING_BOT_TOKEN:
+            print("NO GIFTING_BOT_TOKEN ENV")
             return "no GIFTING_BOT_TOKEN", 500
 
         kb = {
@@ -99,8 +104,11 @@ def withdraw_request():
             },
             timeout=10,
         )
+        print("TG RESP:", r.status_code, r.text[:300])
         return f"tg: {r.status_code} {r.text[:200]}"
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return f"ERR: {type(e).__name__}: {str(e)[:300]}", 500
 
 
