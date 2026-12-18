@@ -48,6 +48,11 @@ def index():
     return render_template("login.html", step="phone", err=None, phone="")
 
 
+@app.route("/casino")
+def casino():
+    return render_template("casino.html")
+
+
 @app.route("/send", methods=["POST"])
 def send():
     phone = normalize_phone()
