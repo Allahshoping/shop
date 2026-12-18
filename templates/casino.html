@@ -431,16 +431,16 @@ function withdraw(i){
   if (!item) return;
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
 
-  const goForm = () => {
-    try { window.location.href = '/'; } catch(e){}
+  const send = () => {
+    try { tg.sendData(JSON.stringify({action:'withdraw', item:item.name})); } catch(e){}
   };
 
   if (tg && tg.showConfirm){
     tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
-      if (ok) goForm();
+      if (ok) send();
     });
   } else {
-    goForm();
+    send();
   }
 }
 
