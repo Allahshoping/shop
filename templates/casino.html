@@ -430,7 +430,6 @@ function withdraw(i){
   const item = state.inventory[i];
   if (!item) return;
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
-
   const doSend = async () => {
     try {
       const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
@@ -441,7 +440,6 @@ function withdraw(i){
       });
     } catch(e){}
   };
-
   if (tg && tg.showConfirm){
     tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
       if (ok) doSend();
