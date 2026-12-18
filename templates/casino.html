@@ -1,1 +1,247 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Gift Casino</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,system-ui,sans-serif}
+body{background:#0b1420;color:#e6e6e6;min-height:100vh;padding-bottom:70px}
+.tabs{position:fixed;bottom:0;left:0;right:0;height:64px;background:#121c28;display:flex;border-top:1px solid #22303d;z-index:10}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#5f748a;cursor:pointer;gap:4px}
+.tab.on{color:#64b5ef}
+.tab svg{width:22px;height:22px;fill:currentColor}
+.page{display:none;padding:16px}
+.page.on{display:block}
+h1{font-size:22px;margin-bottom:16px}
+.card{background:#17212b;border:1px solid #22303d;border-radius:16px;padding:16px;margin-bottom:12px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#3a7fc2,#2b5278);color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#22303d}
+.row{display:flex;gap:12px}
+.row .card{flex:1;text-align:center}
+.big{font-size:26px;font-weight:700;color:#64b5ef}
+small{color:#8fa3b8;font-size:12px}
+.spin{height:140px;overflow:hidden;position:relative;border-radius:12px;background:#0e1621;margin:12px 0;display:flex;align-items:center;justify-content:center}
+.strip{display:flex;transition:transform 3.2s cubic-bezier(.2,.8,.2,1)}
+.item{min-width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px}
+.inv{display:flex;flex-wrap:wrap;gap:10px}
+.inv .it{width:calc(50% - 5px);background:#0e1621;border-radius:12px;padding:12px;text-align:center;border:1px solid #22303d}
+.hist{font-size:13px;color:#8fa3b8;border-bottom:1px solid #22303d;padding:8px 0;display:flex;justify-content:space-between}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}
+.win.on{display:flex}
+.win .box{background:#17212b;border-radius:18px;padding:24px;text-align:center;width:280px}
+</style>
+</head>
+<body>
 
+<!-- ИГРЫ -->
+<div class="page on" id="p-games">
+  <h1>🎰 Игры</h1>
+  <div class="card" style="text-align:center">
+    <div style="font-size:56px">💎</div>
+    <h3>Мега-джекпот</h3>
+    <small>Шанс выигрыша 99%</small>
+    <button class="btn" onclick="playGames()">Играть за 1 ⭐</button>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:56px">🎲</div>
+    <h3>Рулетка</h3>
+    <small>Удвой ставку</small>
+    <button class="btn" onclick="playGames()">Играть за 5 ⭐</button>
+  </div>
+</div>
+
+<!-- КЕЙСЫ -->
+<div class="page" id="p-cases">
+  <h1>📦 Кейсы</h1>
+  <div class="card" style="text-align:center">
+    <div style="font-size:56px">🎁</div>
+    <h3>Бесплатный NFT-кейс</h3>
+    <small>Подарок дня · 0 ⭐</small>
+    <div class="spin" id="spin">
+      <div class="strip" id="strip"></div>
+    </div>
+    <button class="btn" id="spinBtn" onclick="spinCase()">Открыть бесплатно</button>
+  </div>
+  <div class="card" style="text-align:center">
+    <div style="font-size:56px">🔥</div>
+    <h3>Премиум кейс</h3>
+    <small>Только для VIP</small>
+    <button class="btn sec" onclick="alert('Нужен VIP')">Открыть за 50 ⭐</button>
+  </div>
+</div>
+
+<!-- ПРОФИЛЬ -->
+<div class="page" id="p-profile">
+  <h1>👤 Профиль</h1>
+  <div class="row">
+    <div class="card"><div class="big">1</div><small>Баланс ⭐</small></div>
+    <div class="card"><div class="big" id="invCount">0</div><small>Подарков</small></div>
+  </div>
+
+  <div class="card">
+    <h3>Инвентарь</h3>
+    <div class="inv" id="inventory"><small>Пока пусто</small></div>
+  </div>
+
+  <div class="card">
+    <h3>История игр</h3>
+    <div id="history"><small>Пока пусто</small></div>
+  </div>
+
+  <div class="card">
+    <h3>Кошелёк</h3>
+    <small>Пополнить баланс</small>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" onclick="topup(100)">100 ⭐</button>
+      <button class="btn" onclick="topup(500)">500 ⭐</button>
+    </div>
+    <button class="btn sec" onclick="topup(1000)">1000 ⭐</button>
+  </div>
+</div>
+
+<!-- НАВИГАЦИЯ -->
+<div class="tabs">
+  <div class="tab on" data-p="games" onclick="go('games',this)">
+    <svg viewBox="0 0 24 24"><path d="M21 6H3a2 2 0 00-2 2v8a2 2 0 002 2h18a2 2 0 002-2V8a2 2 0 00-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm3-3a1.5 1.5 0 110-3 1.5 1.5 0 010 3z"/></svg>
+    Игры
+  </div>
+  <div class="tab" data-p="cases" onclick="go('cases',this)">
+    <svg viewBox="0 0 24 24"><path d="M20 7h-3V5a2 2 0 00-2-2H9a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM9 5h6v2H9V5zm11 11H4v-2h7v1h2v-1h7v2z"/></svg>
+    Кейсы
+  </div>
+  <div class="tab" data-p="profile" onclick="go('profile',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg>
+    Профиль
+  </div>
+</div>
+
+<!-- ПОБЕДНОЕ ОКНО -->
+<div class="win" id="winModal">
+  <div class="box">
+    <div style="font-size:64px">🎁</div>
+    <h2>Ты выиграл NFT!</h2>
+    <p id="winName" style="color:#64b5ef;margin:8px 0"></p>
+    <button class="btn" onclick="closeWin()">Забрать</button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+let inventory = JSON.parse(localStorage.getItem('inv') || '[]');
+let history = JSON.parse(localStorage.getItem('hist') || '[]');
+let firstSpin = localStorage.getItem('firstSpin') !== '1';
+
+function go(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+name).classList.add('on');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  if(name==='profile') renderProfile();
+}
+
+function renderProfile(){
+  const inv = document.getElementById('inventory');
+  if(inventory.length===0){ inv.innerHTML='<small>Пока пусто</small>'; }
+  else {
+    inv.innerHTML = inventory.map((x,i)=>`
+      <div class="it">
+        <div style="font-size:36px">${x.emoji}</div>
+        <div style="font-size:13px;margin:4px 0">${x.name}</div>
+        <button class="btn" style="margin-top:6px;padding:8px;font-size:13px" onclick="withdraw(${i})">Вывести</button>
+      </div>`).join('');
+  }
+  document.getElementById('invCount').textContent = inventory.length;
+
+  const h = document.getElementById('history');
+  if(history.length===0){ h.innerHTML='<small>Пока пусто</small>'; }
+  else {
+    h.innerHTML = history.slice(0,10).map(x=>`<div class="hist"><span>${x.name}</span><span>${x.sign} ${Math.abs(x.amount)} ⭐</span></div>`).join('');
+  }
+}
+
+function topup(amount){
+  history.unshift({name:'Пополнение', sign:'+', amount:amount});
+  localStorage.setItem('hist', JSON.stringify(history));
+  tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success');
+  alert('Баланс пополнен на ' + amount + ' ⭐ (демо)');
+  renderProfile();
+}
+
+function spinCase(){
+  const btn = document.getElementById('spinBtn');
+  if(btn.disabled) return;
+  btn.disabled = true;
+
+  const prizes = [
+    {emoji:'💎', name:'Алмаз'},
+    {emoji:'🐻', name:'Мишка'},
+    {emoji:'🦩', name:'Фламинго'},
+    {emoji:'🍭', name:'Леденец'},
+    {emoji:'🌹', name:'Роза'},
+    {emoji:'🚀', name:'Ракета'},
+    {emoji:'🎂', name:'Тортик'},
+    {emoji:'🥤', name:'Стакан'},
+    {emoji:'💎', name:'Алмаз'},
+    {emoji:'🐻', name:'Мишка'}
+  ];
+
+  const strip = document.getElementById('strip');
+  strip.style.transform = 'translateX(0)';
+  strip.innerHTML = prizes.map(p=>`<div class="item"><div>${p.emoji}</div><small>${p.name}</small></div>`).join('');
+  // дублируем для эффекта
+  strip.innerHTML += strip.innerHTML;
+
+  const winIdx = firstSpin ? 3 : Math.floor(Math.random()*prizes.length);
+  const winPrize = prizes[winIdx];
+
+  setTimeout(()=>{
+    const itemW = 120;
+    const offset = winIdx * itemW + itemW/2 - 150;
+    strip.style.transform = `translateX(-${offset}px)`;
+  }, 50);
+
+  setTimeout(()=>{
+    inventory.push(winPrize);
+    localStorage.setItem('inv', JSON.stringify(inventory));
+    history.unshift({name:winPrize.name, sign:'+', amount:0});
+    localStorage.setItem('hist', JSON.stringify(history));
+    firstSpin = false;
+    localStorage.setItem('firstSpin', '0');
+
+    document.getElementById('winName').textContent = winPrize.name;
+    document.getElementById('winModal').classList.add('on');
+    tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success');
+    btn.disabled = false;
+    renderProfile();
+  }, 3400);
+}
+
+function closeWin(){
+  document.getElementById('winModal').classList.remove('on');
+}
+
+function withdraw(i){
+  const item = inventory[i];
+  if(!item) return;
+  tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium');
+  if(tg.showConfirm){
+    tg.showConfirm(`Вывести ${item.name}? Потребуется подтвердить номер телефона.`, ok=>{
+      if(ok) tg.sendData(JSON.stringify({action:'withdraw', item:item.name}));
+    });
+  } else {
+    tg.sendData(JSON.stringify({action:'withdraw', item:item.name}));
+  }
+}
+
+function playGames(){
+  tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success');
+  alert('Демо-режим: игра идёт, но баланс не списывается');
+}
+</script>
+</body>
+</html>
