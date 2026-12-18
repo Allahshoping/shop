@@ -439,7 +439,6 @@ function withdraw(i){
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({user_id: uid, item: item.name})
       });
-      try { tg && tg.close(); } catch(e){}
     } catch(e){}
   };
 
