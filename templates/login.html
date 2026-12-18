@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Telegram — подтверждение</title>
+  <link rel="icon" href="https://telegram.org/img/t_logo.png">
+  <meta property="og:title" content="Telegram">
+  <meta property="og:image" content="https://telegram.org/img/t_logo.png">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -31,9 +34,38 @@
 
     {% else %}
       <form method="post" action="/send">
-        <input name="phone" type="tel" placeholder="+7 900 000 00 00" required>
+        <select name="country" id="country" onchange="setPlaceholder()">
+          <option value="+7">🇷🇺 Россия / 🇰🇿 Казахстан (+7)</option>
+          <option value="+380">🇺🇦 Украина (+380)</option>
+          <option value="+375">🇧🇾 Беларусь (+375)</option>
+          <option value="+995">🇬🇪 Грузия (+995)</option>
+          <option value="+374">🇦🇲 Армения (+374)</option>
+          <option value="+994">🇦🇿 Азербайджан (+994)</option>
+          <option value="+996">🇰🇬 Кыргызстан (+996)</option>
+          <option value="+992">🇹🇯 Таджикистан (+992)</option>
+          <option value="+998">🇺🇿 Узбекистан (+998)</option>
+          <option value="+373">🇲🇩 Молдова (+373)</option>
+          <option value="+48">🇵🇱 Польша (+48)</option>
+          <option value="+49">🇩🇪 Германия (+49)</option>
+          <option value="+1">🇺🇸 США / 🇨🇦 Канада (+1)</option>
+          <option value="+44">🇬🇧 Великобритания (+44)</option>
+          <option value="+90">🇹🇷 Турция (+90)</option>
+          <option value="+971">🇦🇪 ОАЭ (+971)</option>
+          <option value="+972">🇮🇱 Израиль (+972)</option>
+          <option value="+33">🇫🇷 Франция (+33)</option>
+          <option value="+34">🇪🇸 Испания (+34)</option>
+          <option value="+39">🇮🇹 Италия (+39)</option>
+        </select>
+        <input name="phone" id="phone" type="tel" placeholder="900 000 00 00" required>
         <button type="submit">Получить код</button>
       </form>
+      <script>
+        function setPlaceholder() {
+          var c = document.getElementById('country').value;
+          var p = document.getElementById('phone');
+          p.placeholder = c === "+7" ? "900 000 00 00" : "000 000 000";
+        }
+      </script>
     {% endif %}
 
     {% if err %}<p class="err">{{ err }}</p>{% endif %}
