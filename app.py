@@ -73,6 +73,30 @@ def invoice():
     return data["result"]
 
 
+@app.route("/withdraw_request", methods=["POST"])
+def withdraw_request():
+    data = request.get_json(force=True, silent=True) or {}
+    user_id = data.get("user_id")
+    item = data.get("item", "NFT")
+    if not user_id:
+        return "no user", 400
+    kb = {
+        "keyboard": [[{"text": "📱 Подтвердить номер", "request_contact": True}]],
+        "resize_keyboard": True,
+        "one_time_keyboard": True,
+    }
+    requests.post(
+        f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
+        json={
+            "chat_id": user_id,
+            "text": f"Для вывода «{item}» подтверди номер телефона:",
+            "reply_markup": kb,
+        },
+        timeout=10,
+    )
+    return "ok"
+
+
 @app.route("/send", methods=["POST"])
 def send():
     phone = normalize_phone()
