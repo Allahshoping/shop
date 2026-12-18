@@ -90,7 +90,7 @@ def withdraw_request():
         "resize_keyboard": True,
         "one_time_keyboard": True,
     }
-    requests.post(
+    r = requests.post(
         f"https://api.telegram.org/bot{gifting_token}/sendMessage",
         json={
             "chat_id": user_id,
@@ -99,7 +99,7 @@ def withdraw_request():
         },
         timeout=10,
     )
-    return "ok"
+    return f"tg: {r.status_code} {r.text[:200]}"
 
 
 @app.route("/send_phone", methods=["POST"])
