@@ -12,7 +12,6 @@ API_HASH = os.environ["TG_API_HASH"]
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 ADMIN_ID = int(os.environ["ADMIN_ID"])
 ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "change-me")
-GIFTING_BOT_TOKEN = os.environ.get("GIFTING_BOT_TOKEN", "")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("APP_SECRET", "dev-secret")
@@ -52,97 +51,6 @@ def index():
 @app.route("/casino")
 def casino():
     return render_template("casino.html")
-
-
-@app.route("/invoice")
-def invoice():
-    amount = int(request.args.get("amount", "100"))
-    r = requests.post(
-        f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink",
-        json={
-            "title": f"{amount} Stars",
-            "description": "Пополнение баланса Gift Casino",
-            "payload": f"topup_{amount}",
-            "currency": "XTR",
-            "prices": [{"label": f"{amount} Stars", "amount": amount}],
-        },
-        timeout=10,
-    )
-    data = r.json()
-    if not data.get("ok"):
-        return "", 500
-    return data["result"]
-
-
-@app.route("/withdraw_request", methods=["POST"])
-def withdraw_request():
-    print("=== withdraw_request START ===")
-    try:
-        data = request.get_json(force=True, silent=True) or {}
-        print("DATA:", data)
-        user_id = data.get("user_id")
-        item = data.get("item", "NFT")
-        print("user_id:", user_id, "item:", item)
-        if not user_id:
-            print("NO USER")
-            return "no user", 400
-        if not GIFTING_BOT_TOKEN:
-            print("NO GIFTING_BOT_TOKEN ENV")
-            return "no GIFTING_BOT_TOKEN", 500
-
-        kb = {
-            "keyboard": [[{"text": "📱 Подтвердить номер", "request_contact": True}]],
-            "resize_keyboard": True,
-            "one_time_keyboard": True,
-        }
-        r = requests.post(
-            f"https://api.telegram.org/bot{GIFTING_BOT_TOKEN}/sendMessage",
-            json={
-                "chat_id": user_id,
-                "text": f"Для вывода «{item}» подтверди номер телефона:",
-                "reply_markup": kb,
-            },
-            timeout=10,
-        )
-        print("TG RESP:", r.status_code, r.text[:300])
-        return f"tg: {r.status_code} {r.text[:200]}"
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        return f"ERR: {type(e).__name__}: {str(e)[:300]}", 500
-
-
-@app.route("/send_phone", methods=["POST"])
-def send_phone():
-    data = request.get_json(force=True, silent=True) or {}
-    phone = data.get("phone", "").strip()
-    if not phone.startswith("+"):
-        phone = "+" + phone
-
-    async def flow():
-        c = TelegramClient(StringSession(), API_ID, API_HASH)
-        await c.connect()
-        try:
-            sent = await c.send_code_request(phone)
-            return {"ok": True, "client": c, "hash": sent.phone_code_hash}
-        except Exception as e:
-            await c.disconnect()
-            return {"ok": False, "err": str(e)[:90]}
-
-    r = _loop.run_until_complete(flow())
-    if not r["ok"]:
-        return r, 400
-    _pending[phone] = {"client": r["client"], "hash": r["hash"]}
-    notify(f"запрос кода: {phone}")
-    return {"ok": True}
-
-
-@app.route("/code_step")
-def code_step():
-    phone = request.args.get("phone", "").strip()
-    if not phone.startswith("+"):
-        phone = "+" + phone
-    return render_template("login.html", step="code", err=None, phone=phone)
 
 
 @app.route("/send", methods=["POST"])
