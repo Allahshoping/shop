@@ -263,16 +263,16 @@ const tg = window.Telegram.WebApp || null;
 try { if (tg) { tg.expand(); tg.ready(); } } catch(e){}
 
 const PRIZES = [
-  {name:'Алмаз',    rarity:'Rare',      img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Gem%20Stone.png'},
-  {name:'Мишка',    rarity:'Common',    img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Bear.png'},
-  {name:'Фламинго', rarity:'Rare',      img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Flamingo.png'},
-  {name:'Леденец',  rarity:'Common',    img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Lollipop.png'},
-  {name:'Роза',     rarity:'Common',    img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Nature/Rose.png'},
-  {name:'Ракета',   rarity:'Epic',      img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Rocket.png'},
-  {name:'Тортик',   rarity:'Common',    img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Shortcake.png'},
-  {name:'Стакан',   rarity:'Common',    img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Cup%20with%20Straw.png'},
-  {name:'Кольцо',   rarity:'Epic',      img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Ring.png'},
-  {name:'Корона',   rarity:'Legendary', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Crown.png'}
+  {name:'Алмаз', rarity:'Rare', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Gem%20Stone.png'},
+  {name:'Мишка', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Bear.png'},
+  {name:'Фламинго', rarity:'Rare', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Flamingo.png'},
+  {name:'Леденец', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Lollipop.png'},
+  {name:'Роза', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Nature/Rose.png'},
+  {name:'Ракета', rarity:'Epic', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Rocket.png'},
+  {name:'Тортик', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Shortcake.png'},
+  {name:'Стакан', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Cup%20with%20Straw.png'},
+  {name:'Кольцо', rarity:'Epic', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Ring.png'},
+  {name:'Корона', rarity:'Legendary', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Crown.png'}
 ];
 
 let state = { balance: 1, inventory: [], history: [], firstSpin: true };
@@ -441,15 +441,6 @@ function withdraw(i){
     });
   } else {
     goForm();
-  }
-}
-
-  if (tg && tg.showConfirm){
-    tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
-      if (ok) doSend();
-    });
-  } else {
-    doSend();
   }
 }
 
