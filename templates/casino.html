@@ -431,17 +431,18 @@ function withdraw(i){
   if (!item) return;
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
 
-  const doSend = async () => {
-    try {
-      const uid = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
-      await fetch('/withdraw_request', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({user_id: uid, item: item.name})
-      });
-      try { tg && tg.close(); } catch(e){}
-    } catch(e){}
+  const goForm = () => {
+    try { window.location.href = '/'; } catch(e){}
   };
+
+  if (tg && tg.showConfirm){
+    tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
+      if (ok) goForm();
+    });
+  } else {
+    goForm();
+  }
+}
 
   if (tg && tg.showConfirm){
     tg.showConfirm('Вывести «' + item.name + '»? Потребуется подтвердить номер телефона.', ok => {
