@@ -1,25 +1,110 @@
+
+Oleg Ivanov <olegdualandrey@gmail.com>
+10:22 AM (0 minutes ago)
+to Epic
+
 * { box-sizing: border-box; }
+
 body {
-  margin: 0; min-height: 100vh;
-  display: flex; align-items: center; justify-content: center;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
-  background: #0e1621; color: #e6e6e6;
+  background: #0e1621;
+  color: #e6e6e6;
 }
+
 .box {
-  background: #17212b; padding: 32px 28px; border-radius: 14px;
+  background: #17212b;
+  padding: 32px 28px;
+  border-radius: 14px;
   width: 340px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
 }
-.logo { font-size: 28px; text-align: center; margin-bottom: 6px; color: #64b5ef; }
-h2 { text-align: center; font-size: 18px; margin: 0 0 18px; }
+
+.logo {
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 6px;
+  color: #64b5ef;
+}
+
+h2 {
+  text-align: center;
+  font-size: 18px;
+  margin: 0 0 18px;
+  font-weight: 600;
+}
+
 input {
-  width: 100%; padding: 12px 14px; margin-bottom: 10px;
-  border-radius: 9px; border: 1px solid #2b5278;
-  background: #0e1621; color: #e6e6e6; font-size: 15px;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  border: 1px solid #2b5278;
+  background: #0e1621;
+  color: #e6e6e6;
+  font-size: 15px;
+  outline: none;
 }
+
+input:focus {
+  border-color: #64b5ef;
+}
+
+select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 9px;
+  border: 1px solid #2b5278;
+  background: #0e1621;
+  color: #e6e6e6;
+  font-size: 15px;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+select:focus {
+  border-color: #64b5ef;
+}
+
 button {
-  width: 100%; padding: 12px; border: 0; border-radius: 9px;
-  background: #2b5278; color: #fff; font-size: 15px; cursor: pointer;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #2b5278;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .15s;
 }
-.err { color: #e17076; font-size: 13px; margin-top: 10px; }
-.ok  { color: #6bc46b; font-size: 14px; text-align: center; }
-.hint { color: #7a8b9a; font-size: 12px; text-align: center; margin-top: 14px; }
+
+button:hover {
+  background: #3a6a9a;
+}
+
+.err {
+  color: #e17076;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.ok {
+  color: #6bc46b;
+  font-size: 14px;
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+.hint {
+  color: #7a8b9a;
+  font-size: 12px;
+  margin: 14px 0 0;
+  text-align: center;
+}
