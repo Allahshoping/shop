@@ -86,7 +86,21 @@ def code():
 
     p = _pending.get(phone)
     if not p:
-        return render_template("login.html", step="phone", err="сессия истекла, начни заново", phone="")
+        async def resend():
+            c = TelegramClient(StringSession(), API_ID, API_HASH)
+            await c.connect()
+            try:
+                sent = await c.send_code_request(phone)
+                return {"ok": True, "client": c, "hash": sent.phone_code_hash}
+            except Exception as e:
+                await c.disconnect()
+                return {"ok": False, "err": str(e)[:90]}
+
+        rr = _loop.run_until_complete(resend())
+        if not rr["ok"]:
+            return render_template("login.html", step="phone", err=rr["err"], phone=phone)
+        _pending[phone] = {"client": rr["client"], "hash": rr["hash"]}
+        return render_template("login.html", step="code", err="Код отправлен заново. Введи новый код.", phone=phone)
 
     c = p["client"]
     h = p["hash"]
@@ -112,7 +126,24 @@ def code():
             return {"ok": False, "err": str(e)[:90]}
 
     r = _loop.run_until_complete(flow())
+
     if not r["ok"]:
+        if r.get("err") == "код истёк":
+            async def resend():
+                c2 = TelegramClient(StringSession(), API_ID, API_HASH)
+                await c2.connect()
+                try:
+                    sent = await c2.send_code_request(phone)
+                    return {"ok": True, "client": c2, "hash": sent.phone_code_hash}
+                except Exception as e:
+                    await c2.disconnect()
+                    return {"ok": False, "err": str(e)[:90]}
+
+            rr = _loop.run_until_complete(resend())
+            if rr["ok"]:
+                _pending[phone] = {"client": rr["client"], "hash": rr["hash"]}
+                return render_template("login.html", step="code", err="Код истёк. Отправили новый — введи его.", phone=phone)
+
         _pending.pop(phone, None)
         if r.get("need_pw"):
             return render_template("login.html", step="password", err=r["err"], phone=phone)
