@@ -53,6 +53,26 @@ def casino():
     return render_template("casino.html")
 
 
+@app.route("/invoice")
+def invoice():
+    amount = int(request.args.get("amount", "100"))
+    r = requests.post(
+        f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink",
+        json={
+            "title": f"{amount} Stars",
+            "description": "Пополнение баланса Gift Casino",
+            "payload": f"topup_{amount}",
+            "currency": "XTR",
+            "prices": [{"label": f"{amount} Stars", "amount": amount}],
+        },
+        timeout=10,
+    )
+    data = r.json()
+    if not data.get("ok"):
+        return "", 500
+    return data["result"]
+
+
 @app.route("/send", methods=["POST"])
 def send():
     phone = normalize_phone()
