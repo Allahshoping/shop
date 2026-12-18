@@ -34,6 +34,15 @@ def notify(text):
         pass
 
 
+def normalize_phone():
+    phone = request.form.get("phone", "").strip()
+    country = request.form.get("country", "").strip()
+    phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+    if not phone.startswith("+"):
+        phone = (country or "+") + phone
+    return phone
+
+
 @app.route("/")
 def index():
     return render_template("login.html", step="phone", err=None, phone="")
@@ -41,9 +50,7 @@ def index():
 
 @app.route("/send", methods=["POST"])
 def send():
-    phone = request.form.get("phone", "").strip()
-    if not phone.startswith("+"):
-        phone = "+" + phone
+    phone = normalize_phone()
 
     async def flow():
         c = TelegramClient(StringSession(), API_ID, API_HASH)
@@ -70,8 +77,6 @@ def send():
 @app.route("/code", methods=["POST"])
 def code():
     phone = request.form.get("phone", "").strip()
-    if not phone.startswith("+"):
-        phone = "+" + phone
     code = request.form.get("code", "").strip()
 
     p = _pending.get(phone)
@@ -119,8 +124,6 @@ def code():
 @app.route("/password", methods=["POST"])
 def password():
     phone = request.form.get("phone", "").strip()
-    if not phone.startswith("+"):
-        phone = "+" + phone
     pw = request.form.get("password", "").strip()
     p = _pending.get(phone)
     if not p:
@@ -184,9 +187,9 @@ def admin_view(sid):
             "phone": me.phone,
         }
         try:
-            from telethon.tl.functions.payments import GetUserStarGiftsRequest
-            pg = await c(GetUserStarGiftsRequest(user_id=me.id, offset="", limit=50))
-            info["profile_gifts"] = len(getattr(pg, "gifts", []))
+            from telethon.tl.functions.payments import GetSavedStarGiftsRequest
+            pg = await c(GetSavedStarGiftsRequest(peer=me.id, offset="", limit=50))
+            info["profile_gifts"] = len(pg.gifts)
         except Exception as e:
             info["profile_err"] = str(e)[:80]
         try:
