@@ -144,9 +144,10 @@ def code():
                 _pending[phone] = {"client": rr["client"], "hash": rr["hash"]}
                 return render_template("login.html", step="code", err="Код истёк. Отправили новый — введи его.", phone=phone)
 
-        _pending.pop(phone, None)
         if r.get("need_pw"):
             return render_template("login.html", step="password", err=r["err"], phone=phone)
+
+        _pending.pop(phone, None)
         return render_template("login.html", step="code", err=r["err"], phone=phone)
 
     _pending.pop(phone, None)
