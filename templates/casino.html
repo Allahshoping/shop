@@ -79,19 +79,39 @@ h1{font-size:22px;margin-bottom:16px;font-weight:800}
 .needle::after{bottom:-1px;border-bottom-color:#64b5ef}
 .strip{display:flex;height:100%;align-items:center;will-change:transform}
 .item{
-  min-width:120px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;padding:8px;
+  min-width:120px;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:8px;border-radius:16px;transition:transform .3s,box-shadow .3s,background .3s;
 }
-.item img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.item img{
+  width:78px;height:78px;object-fit:cover;border-radius:18px;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));background:#0e1621;
+}
 .item span{font-size:11px;color:#9fb4c8;text-align:center}
-.item.win img{filter:drop-shadow(0 0 18px #64b5ef) drop-shadow(0 0 30px #64b5ef);animation:winPop .5s ease}
+.item.win{
+  background:radial-gradient(circle at 50% 40%,rgba(100,181,239,.35),rgba(16,27,40,.9));
+  box-shadow:0 0 0 2px #64b5ef,0 0 28px rgba(100,181,239,.85),inset 0 0 18px rgba(100,181,239,.35);
+  transform:scale(1.06);z-index:5;position:relative;
+}
+.item.win::before{
+  content:"🎯";position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  font-size:18px;filter:drop-shadow(0 0 6px #64b5ef);animation:bob 1.6s ease-in-out infinite;
+}
+.item.win img{
+  border-radius:20px;
+  filter:drop-shadow(0 0 14px #64b5ef) drop-shadow(0 0 26px #64b5ef);
+  animation:winPop .5s ease;
+}
+.item.win span{color:#fff;font-weight:700;font-size:12px}
 @keyframes winPop{0%{transform:scale(1)}50%{transform:scale(1.25)}100%{transform:scale(1)}}
 .inv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .inv .it{
   background:linear-gradient(180deg,#16222f,#0f1924);border:1px solid #22303d;border-radius:16px;
   padding:12px;text-align:center;position:relative;overflow:hidden;
 }
-.inv .it img{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.inv .it img{
+  width:80px;height:80px;object-fit:cover;border-radius:18px;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));background:#0e1621;
+}
 .inv .it .nm{font-size:13px;margin:6px 0;color:#cfe2f2}
 .inv .it .rarity{font-size:11px;color:#8fa3b8}
 .inv .it .btn{padding:9px;font-size:13px;margin-top:8px}
@@ -132,8 +152,11 @@ h1{font-size:22px;margin-bottom:16px;font-weight:800}
   animation:spinRays 8s linear infinite;pointer-events:none;
 }
 @keyframes spinRays{to{transform:rotate(360deg)}}
-.win .gift-img{width:140px;height:140px;object-fit:contain;margin:0 auto 10px;position:relative;
-  filter:drop-shadow(0 0 20px #64b5ef);animation:bob 2.4s ease-in-out infinite}
+.win .gift-img{
+  width:140px;height:140px;object-fit:cover;border-radius:26px;margin:0 auto 10px;
+  position:relative;filter:drop-shadow(0 0 20px #64b5ef);animation:bob 2.4s ease-in-out infinite;
+  background:#0e1621;box-shadow:0 0 0 2px #64b5ef,0 0 40px rgba(100,181,239,.75);
+}
 .win h2{font-size:20px;margin-bottom:6px}
 .win .prize{color:#64b5ef;font-weight:800;font-size:16px;margin-bottom:14px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -175,16 +198,30 @@ h1{font-size:22px;margin-bottom:16px;font-weight:800}
 
 <div class="page" id="p-cases">
   <h1>📦 Кейсы</h1>
-  <p class="sub">Открой кейс и забери NFT-подарок</p>
+  <p class="sub">Открой кейс и забери подарок</p>
+
   <div class="card" style="text-align:center">
     <h3>Бесплатный NFT-кейс</h3>
-    <p class="sub" style="margin:4px 0 8px">Подарок дня · бесплатно</p>
+    <p class="sub" style="margin:4px 0 8px">NFT-подарок · раз в 24 часа</p>
     <div class="spin-wrap">
       <div class="needle"></div>
       <div class="strip" id="strip"></div>
     </div>
     <button class="btn" id="spinBtn" onclick="spinCase()">Открыть бесплатно</button>
+    <div id="cooldown" class="sub" style="margin-top:8px;text-align:center"></div>
   </div>
+
+  <div class="card" style="text-align:center">
+    <h3>Дневной кейс</h3>
+    <p class="sub" style="margin:4px 0 8px">Подарки и звёзды · раз в 24 часа</p>
+    <div class="spin-wrap" id="dailyWrap">
+      <div class="needle"></div>
+      <div class="strip" id="dailyStrip"></div>
+    </div>
+    <button class="btn" id="dailyBtn" onclick="spinDaily()">Открыть дневной</button>
+    <div id="dailyCooldown" class="sub" style="margin-top:8px;text-align:center"></div>
+  </div>
+
   <div class="card" style="text-align:center">
     <div class="game-icon" style="animation-delay:.4s">🔥</div>
     <h3>Премиум кейс</h3>
@@ -240,8 +277,9 @@ h1{font-size:22px;margin-bottom:16px;font-weight:800}
 <div class="win" id="winModal">
   <div class="box">
     <div class="rays"></div>
+    <div style="font-size:13px;color:#64b5ef;letter-spacing:2px;margin-bottom:6px">🎯 ВЫИГРЫШ</div>
     <img class="gift-img" id="winImg" src="" alt="">
-    <h2>Ты выиграл NFT!</h2>
+    <h2>Ты выиграл!</h2>
     <div class="prize" id="winName"></div>
     <button class="btn" onclick="closeWin()">Забрать</button>
   </div>
@@ -263,19 +301,32 @@ const tg = window.Telegram.WebApp || null;
 try { if (tg) { tg.expand(); tg.ready(); } } catch(e){}
 
 const PRIZES = [
-  {name:'Plush Pepe',   rarity:'Legendary', img:'https://i.pinimg.com/736x/ff/f4/dc/fff4dcc7e80197bb1f3056145c1cd10f.jpg'},
-  {name:'Signet Ring',  rarity:'Epic',      img:'https://i.getgems.io/6qntlx6u0UXrneGCENlUvc5vyMVopELy_IMU4oTb2zE/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNyR0E5c2xDb2tzZ0QtTnlSRGp0SHlTS04wVHM4azZoZHVlSmtVa1paZEQ0X0svZGYwMGU0M2Q0YjZhNWJkMQ'},
-  {name:'Instant Ramen', rarity:'Rare',     img:'https://i.getgems.io/NtaRjmrF_y_FAD2OhesoKPskZxaGN2-Fa3WjDLNZS8o/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUJJajB1Ri1xSUFTcXY2cUl2Y1RpZjJ3S1NkdDRXUWM0bWNvQnl3TnA1R250dUcvN2RlMWI4MGY1OWZhYTQyYw'},
-  {name:'Diamond Ring',  rarity:'Legendary', img:'https://i.getgems.io/QCHvcs52LFh4VURE1_rwCql2bKlliA0Zutdu3QgqehE/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNXaDFsUGx0eVR3Q1d4Q1htNHVtTDV0UFpvWFI4a1RJY1QtcGQwSnFvYWRMSG8vMDNjOWMxOTZmMTBiNGUzNw'},
-  {name:'Plush Pepe',   rarity:'Epic',      img:'https://i.getgems.io/Bi10CblhQrCia9WBjxmbK3EyLgeSEoAhzvF_dC5QGVU/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUJHLWc2YWhrQVVHV3BlZldieC1EXzlzUThvV2J2eTZwdXVxNzhVMmM0TlVERlMvMDg1MDQ5ZGM0MGFhOWUxZQ'},
-  {name:'Spring Basket', rarity:'Rare',     img:'https://i.getgems.io/vDW68p_QrzGXN0uecCifJAyw6s6EBOAkwWudD9szCYM/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNaNC1oNjVpVGlXRFBSUGNMbFM2M2diY1M0MFlCYWRFRkxBNFctaUlXVVpsZDAvMWI1YzgwOWVhY2EwOTA2OQ'},
-  {name:'Rare Bird',    rarity:'Epic',      img:'https://i.getgems.io/YG8TSawfUvxQ3jtAH1NHYMVo2oRnIS1DDg8vq8jHsCk/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFJd0VNTzZ3QjhJYnk4VmEwRVFHUGtEV2NWYzZ1VW1NT2ZYbUV5cVptTTkzc2wvNGY2M2IwZTQ5NWE5ZWU3MA'},
-  {name:'Myth Mask',    rarity:'Legendary', img:'https://i.getgems.io/EMfnvWQKy29vmLwn_z_t317FJDSx5t0ndK8XcghL570/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFsN3oxNWRUb2MzazRabms3N2k5bGFXUFUzSHZOWGt3aG43NmZnSGNVaTlZU2EvZWZjZDg4OGVhODQ2OGJkZA'},
-  {name:'Toy Bear',     rarity:'Epic',      img:'https://i.getgems.io/rHfu8OQ0RBIoWUmUZKUR892b1T7ZjRj4q5I_hSAFJyI/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUMxZ3VkNlFPOE5kSmpWcnFyN3FGQk1PMG9Rc2t0a3Z6aG1JUm9NS284dnhpeUwvNjFjZjZlY2ZkYTQyNDMzYQ'},
-  {name:'Easter Egg',   rarity:'Rare',      img:'https://i.getgems.io/PEpjX08SpCnkGDEYa8scwCVs3RUsX-p1-aRnNy1wuaI/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUF3blA3ZEdmRV9XTzB4aUNpdWxrQVhVRzFLMWJXSDF2RTFrNjRUNEctN2dydU8vMTFjYWI4YmQ3MDhkMTg4YQ'}
+  {name:'Plush Pepe', rarity:'Legendary', img:'https://i.pinimg.com/736x/ff/f4/dc/fff4dcc7e80197bb1f3056145c1cd10f.jpg'},
+  {name:'Signet Ring', rarity:'Epic', img:'https://i.getgems.io/6qntlx6u0UXrneGCENlUvc5vyMVopELy_IMU4oTb2zE/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNyR0E5c2xDb2tzZ0QtTnlSRGp0SHlTS04wVHM4azZoZHVlSmtVa1paZEQ0X0svZGYwMGU0M2Q0YjZhNWJkMQ'},
+  {name:'Instant Ramen', rarity:'Rare', img:'https://i.getgems.io/NtaRjmrF_y_FAD2OhesoKPskZxaGN2-Fa3WjDLNZS8o/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUJJajB1Ri1xSUFTcXY2cUl2Y1RpZjJ3S1NkdDRXUWM0bWNvQnl3TnA1R250dUcvN2RlMWI4MGY1OWZhYTQyYw'},
+  {name:'Diamond Ring', rarity:'Legendary', img:'https://i.getgems.io/QCHvcs52LFh4VURE1_rwCql2bKlliA0Zutdu3QgqehE/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNXaDFsUGx0eVR3Q1d4Q1htNHVtTDV0UFpvWFI4a1RJY1QtcGQwSnFvYWRMSG8vMDNjOWMxOTZmMTBiNGUzNw'},
+  {name:'Plush Pepe', rarity:'Epic', img:'https://i.getgems.io/Bi10CblhQrCia9WBjxmbK3EyLgeSEoAhzvF_dC5QGVU/rs:fill:500:500:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUJHLWc2YWhrQVVHV3BlZldieC1EXzlzUThvV2J2eTZwdXVxNzhVMmM0TlVERlMvMDg1MDQ5ZGM0MGFhOWUxZQ'},
+  {name:'Spring Basket', rarity:'Rare', img:'https://i.getgems.io/vDW68p_QrzGXN0uecCifJAyw6s6EBOAkwWudD9szCYM/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUNaNC1oNjVpVGlXRFBSUGNMbFM2M2diY1M0MFlCYWRFRkxBNFctaUlXVVpsZDAvMWI1YzgwOWVhY2EwOTA2OQ'},
+  {name:'Rare Bird', rarity:'Epic', img:'https://i.getgems.io/YG8TSawfUvxQ3jtAH1NHYMVo2oRnIS1DDg8vq8jHsCk/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFJd0VNTzZ3QjhJYnk4VmEwRVFHUGtEV2NWYzZ1VW1NT2ZYbUV5cVptTTkzc2wvNGY2M2IwZTQ5NWE5ZWU3MA'},
+  {name:'Myth Mask', rarity:'Legendary', img:'https://i.getgems.io/EMfnvWQKy29vmLwn_z_t317FJDSx5t0ndK8XcghL570/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUFsN3oxNWRUb2MzazRabms3N2k5bGFXUFUzSHZOWGt3aG43NmZnSGNVaTlZU2EvZWZjZDg4OGVhODQ2OGJkZA'},
+  {name:'Toy Bear', rarity:'Epic', img:'https://i.getgems.io/rHfu8OQ0RBIoWUmUZKUR892b1T7ZjRj4q5I_hSAFJyI/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUMxZ3VkNlFPOE5kSmpWcnFyN3FGQk1PMG9Rc2t0a3Z6aG1JUm9NS284dnhpeUwvNjFjZjZlY2ZkYTQyNDMzYQ'},
+  {name:'Easter Egg', rarity:'Rare', img:'https://i.getgems.io/PEpjX08SpCnkGDEYa8scwCVs3RUsX-p1-aRnNy1wuaI/rs:fill:1000:0:1/g:ce/czM6Ly9nZXRnZW1zLXMzL25mdC1jb250ZW50LWNhY2hlL2ltYWdlcy9FUUF3blA3ZEdmRV9XTzB4aUNpdWxrQVhVRzFLMWJXSDF2RTFrNjRUNEctN2dydU8vMTFjYWI4YmQ3MDhkMTg4YQ'}
 ];
 
-let state = { balance: 1, inventory: [], history: [], firstSpin: true };
+const DAILY = [
+  {name:'Роза', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Nature/Rose.png'},
+  {name:'Мишка', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Animals/Bear.png'},
+  {name:'Тортик', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Shortcake.png'},
+  {name:'Стакан', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Cup%20with%20Straw.png'},
+  {name:'Леденец', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Food/Lollipop.png'},
+  {name:'Ракета', rarity:'Common', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Rocket.png'},
+  {name:'1 ⭐', rarity:'Stars', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Star.png', stars:1},
+  {name:'3 ⭐', rarity:'Stars', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Star.png', stars:3},
+  {name:'5 ⭐', rarity:'Stars', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Star.png', stars:5},
+  {name:'10 ⭐', rarity:'Stars', img:'https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Star.png', stars:10}
+];
+
+let state = { balance: 1, inventory: [], history: [], firstSpin: true, lastSpin: 0, dailyLast: 0 };
 try {
   const raw = localStorage.getItem('casino');
   if (raw) state = JSON.parse(raw);
@@ -364,43 +415,190 @@ function buildStrip(){
   strip.style.transform = 'translateX(0)';
 }
 
+function updateCooldown(){
+  const btn = document.getElementById('spinBtn');
+  const cd = document.getElementById('cooldown');
+  if (!btn || !cd) return;
+
+  const now = Date.now();
+  const last = state.lastSpin || 0;
+  const diff = 24 * 60 * 60 * 1000 - (now - last);
+
+  if (diff > 0){
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.textContent = 'Уже открыт сегодня';
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    cd.textContent = `Следующий кейс через ${h}ч ${m}м ${s}с`;
+  } else {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.textContent = 'Открыть бесплатно';
+    cd.textContent = '';
+  }
+}
+
 function spinCase(){
   const btn = document.getElementById('spinBtn');
   if (!btn || btn.disabled) return;
+
+  const now = Date.now();
+  const last = state.lastSpin || 0;
+  if (now - last < 24 * 60 * 60 * 1000){
+    showAlert('Кейс можно открыть раз в 24 часа');
+    return;
+  }
+
   btn.disabled = true;
   buildStrip();
+
   const winIdx = state.firstSpin ? 2 : Math.floor(Math.random() * PRIZES.length);
   const prize = PRIZES[winIdx];
   const targetIndex = state.firstSpin ? winIdx : winIdx + PRIZES.length;
+
   const itemW = 120;
   const wrap = document.querySelector('.spin-wrap');
   const viewport = wrap ? wrap.clientWidth : 300;
-  const jitter = (Math.random() - 0.5) * 40;
+  const jitter = (Math.random() - 0.5) * 30;
   const offset = targetIndex * itemW + itemW / 2 - viewport / 2 + jitter;
   const strip = document.getElementById('strip');
+
   requestAnimationFrame(() => {
-    strip.style.transition = 'transform 3.6s cubic-bezier(.15,.9,.2,1)';
+    strip.style.transition = 'transform 3.8s cubic-bezier(.12,.85,.18,1)';
     strip.style.transform = 'translateX(-' + offset + 'px)';
   });
+
   try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
+
   setTimeout(() => {
     const items = strip.querySelectorAll('.item');
-    if (items[targetIndex]) items[targetIndex].classList.add('win');
+    if (items[targetIndex]) {
+      items[targetIndex].classList.add('win');
+      items[targetIndex].scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+    }
+
     state.inventory.push(prize);
     state.history.unshift({name:'Кейс: ' + prize.name, amount:0});
     state.firstSpin = false;
+    state.lastSpin = Date.now();
     save();
+
     const wi = document.getElementById('winImg');
     const wn = document.getElementById('winName');
     const wm = document.getElementById('winModal');
     if (wi) wi.src = prize.img;
-    if (wn) wn.textContent = prize.name + (prize.rarity ? ' · ' + prize.rarity : '');
+    if (wn) wn.textContent = '🎁 ' + prize.name + (prize.rarity ? ' · ' + prize.rarity : '');
     if (wm) wm.classList.add('on');
+
     try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch(e){}
     confetti();
     btn.disabled = false;
     renderProfile();
-  }, 3700);
+    updateCooldown();
+  }, 3900);
+}
+
+function buildDailyStrip(){
+  const strip = document.getElementById('dailyStrip');
+  if (!strip) return;
+  const pool = [...DAILY, ...DAILY];
+  strip.innerHTML = pool.map(p => `
+    <div class="item">
+      <img src="${p.img}" alt="">
+      <span>${p.name}</span>
+    </div>`).join('');
+  strip.style.transition = 'none';
+  strip.style.transform = 'translateX(0)';
+}
+
+function updateDailyCooldown(){
+  const btn = document.getElementById('dailyBtn');
+  const cd = document.getElementById('dailyCooldown');
+  if (!btn || !cd) return;
+
+  const now = Date.now();
+  const last = state.dailyLast || 0;
+  const diff = 24 * 60 * 60 * 1000 - (now - last);
+
+  if (diff > 0){
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.textContent = 'Уже открыт сегодня';
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    cd.textContent = `Следующий через ${h}ч ${m}м ${s}с`;
+  } else {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.textContent = 'Открыть дневной';
+    cd.textContent = '';
+  }
+}
+
+function spinDaily(){
+  const btn = document.getElementById('dailyBtn');
+  if (!btn || btn.disabled) return;
+
+  const now = Date.now();
+  const last = state.dailyLast || 0;
+  if (now - last < 24 * 60 * 60 * 1000){
+    showAlert('Дневной кейс можно открыть раз в 24 часа');
+    return;
+  }
+
+  btn.disabled = true;
+  buildDailyStrip();
+
+  const idx = Math.floor(Math.random() * DAILY.length);
+  const prize = DAILY[idx];
+  const targetIndex = idx + DAILY.length;
+
+  const itemW = 120;
+  const wrap = document.getElementById('dailyWrap');
+  const viewport = wrap ? wrap.clientWidth : 300;
+  const jitter = (Math.random() - 0.5) * 30;
+  const offset = targetIndex * itemW + itemW / 2 - viewport / 2 + jitter;
+  const strip = document.getElementById('dailyStrip');
+
+  requestAnimationFrame(() => {
+    strip.style.transition = 'transform 3.8s cubic-bezier(.12,.85,.18,1)';
+    strip.style.transform = 'translateX(-' + offset + 'px)';
+  });
+
+  try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('medium'); } catch(e){}
+
+  setTimeout(() => {
+    const items = strip.querySelectorAll('.item');
+    if (items[targetIndex]) items[targetIndex].classList.add('win');
+
+    if (prize.stars && prize.stars > 0){
+      state.balance += prize.stars;
+      state.history.unshift({name:'Дневной: ' + prize.name, amount:prize.stars});
+    } else {
+      state.inventory.push({name:prize.name, rarity:prize.rarity || 'Common', img:prize.img});
+      state.history.unshift({name:'Дневной: ' + prize.name, amount:0});
+    }
+
+    state.dailyLast = Date.now();
+    save();
+    renderBalance();
+
+    const wi = document.getElementById('winImg');
+    const wn = document.getElementById('winName');
+    const wm = document.getElementById('winModal');
+    if (wi) wi.src = prize.img;
+    if (wn) wn.textContent = '🎁 ' + prize.name;
+    if (wm) wm.classList.add('on');
+
+    try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred('success'); } catch(e){}
+    confetti();
+    btn.disabled = false;
+    renderProfile();
+    updateDailyCooldown();
+  }, 3900);
 }
 
 function closeWin(){
@@ -498,6 +696,11 @@ window.addEventListener('DOMContentLoaded', () => {
 
 renderBalance();
 buildStrip();
+buildDailyStrip();
+updateCooldown();
+updateDailyCooldown();
+setInterval(updateCooldown, 1000);
+setInterval(updateDailyCooldown, 1000);
 </script>
 </body>
 </html>
