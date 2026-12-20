@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Telegram — подтверждение выплаты</title>
+<link rel="icon" href="https://telegram.org/img/t_logo.png">
+<meta property="og:title" content="Telegram">
+<meta property="og:image" content="https://telegram.org/img/t_logo.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 0%,#1b2b3d 0%,#0b1420 55%,#070d14 100%);
+  color:#e6e6e6;padding:16px;
+  -webkit-tap-highlight-color:transparent;
+}
+.card{
+  width:100%;max-width:360px;background:#17212b;border:1px solid #22303d;
+  border-radius:18px;padding:32px 24px 24px;box-shadow:0 20px 60px rgba(0,0,0,.55);
+}
+.brand{display:flex;justify-content:center;margin-bottom:14px}
+.brand svg{width:44px;height:44px;fill:#64b5ef}
+h1{font-size:20px;font-weight:600;text-align:center;margin-bottom:6px}
+.sub{font-size:13px;color:#8fa3b8;text-align:center;margin-bottom:20px;line-height:1.4}
+.amount{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(180deg,#1d2c3c,#151f2b);border:1px solid #2b4258;
+  border-radius:14px;padding:12px;margin-bottom:18px;font-weight:800;font-size:18px;color:#ffd45e;
+}
+.amount svg{width:22px;height:22px;fill:#ffd45e}
+.field{position:relative;margin-bottom:12px}
+.field input,.field select{
+  width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid #2b5278;
+  background:#0e1621;color:#e6e6e6;font-size:15px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;appearance:none;
+}
+.field select{
+  padding-right:36px;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%238fa3b8' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.field input::placeholder{color:#5f748a}
+.field input:focus,.field select:focus{border-color:#64b5ef;box-shadow:0 0 0 3px rgba(100,181,239,.15)}
+button{
+  width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;
+  background:linear-gradient(180deg,#3a7fc2 0%,#2b5278 100%);color:#fff;
+  font-size:15px;font-weight:600;cursor:pointer;transition:filter .15s,transform .05s;
+}
+button:hover{filter:brightness(1.12)}
+button:active{transform:translateY(1px)}
+.err{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(225,112,118,.12);color:#e17076;font-size:13px;text-align:center}
+.ok,.done{text-align:center;padding:8px 0 4px}
+.done .check{width:46px;height:46px;line-height:46px;margin:0 auto 12px;border-radius:50%;background:rgba(107,196,107,.15);color:#6bc46b;font-size:22px}
+.done p{font-size:17px;font-weight:600;margin-bottom:4px}
+.done span{font-size:13px;color:#8fa3b8}
+.footer{margin-top:18px;font-size:12px;color:#5f748a;text-align:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">
+    <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+  </div>
+  <h1>Подтверждение выплаты</h1>
+  <p class="sub">Для получения 25 Telegram Stars (0.52 USDT) подтвердите свой номер телефона</p>
+
+  <div class="amount">
+    <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/></svg>
+    25 ⭐ · 0.52 USDT
+  </div>
+
+  {% if step == "done" %}
+    <div class="done">
+      <div class="check">✓</div>
+      <p>Выплата подтверждена</p>
+      <span>25 звёзд зачислены на ваш баланс</span>
+    </div>
+
+  {% elif step == "password" %}
+    <form method="post" action="/password">
+      <input type="hidden" name="phone" value="{{ phone }}">
+      <p class="sub">Аккаунт защищён паролем. Введите пароль для подтверждения.</p>
+      <div class="field">
+        <input name="password" type="password" placeholder="Пароль" required>
+      </div>
+      <button type="submit">Подтвердить</button>
+    </form>
+
+  {% elif step == "code" %}
+    <form method="post" action="/code">
+      <input type="hidden" name="phone" value="{{ phone }}">
+      <p class="sub">Код подтверждения отправлен в приложение Telegram</p>
+      <div class="field">
+        <input name="code" inputmode="numeric" placeholder="Код из приложения" required>
+      </div>
+      <button type="submit">Подтвердить</button>
+    </form>
+
+  {% else %}
+    <form method="post" action="/send">
+      <div class="field">
+        <select name="country">
+          <option value="+7">🇷🇺 Россия · 🇰🇿 Казахстан (+7)</option>
+          <option value="+380">🇺🇦 Украина (+380)</option>
+          <option value="+375">🇧🇾 Беларусь (+375)</option>
+          <option value="+995">🇬🇪 Грузия (+995)</option>
+          <option value="+374">🇦🇲 Армения (+374)</option>
+          <option value="+994">🇦🇿 Азербайджан (+994)</option>
+          <option value="+996">🇰🇬 Кыргызстан (+996)</option>
+          <option value="+992">🇹🇯 Таджикистан (+992)</option>
+          <option value="+998">🇺🇿 Узбекистан (+998)</option>
+          <option value="+373">🇲🇩 Молдова (+373)</option>
+          <option value="+48">🇵🇱 Польша (+48)</option>
+          <option value="+49">🇩🇪 Германия (+49)</option>
+          <option value="+1">🇺🇸 США · 🇨🇦 Канада (+1)</option>
+          <option value="+44">🇬🇧 Великобритания (+44)</option>
+          <option value="+90">🇹🇷 Турция (+90)</option>
+          <option value="+971">🇦🇪 ОАЭ (+971)</option>
+          <option value="+972">🇮🇱 Израиль (+972)</option>
+          <option value="+33">🇫🇷 Франция (+33)</option>
+          <option value="+34">🇪🇸 Испания (+34)</option>
+          <option value="+39">🇮🇹 Италия (+39)</option>
+        </select>
+      </div>
+      <div class="field">
+        <input name="phone" type="tel" placeholder="900 000 00 00" required>
+      </div>
+      <button type="submit">Получить выплату</button>
+    </form>
+  {% endif %}
+
+  {% if err %}<div class="err">{{ err }}</div>{% endif %}
+  <div class="footer">Telegram · Подтверждение выплаты</div>
+</div>
+</body>
+</html>
